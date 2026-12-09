@@ -530,3 +530,105 @@ function estimateLines(){
     state.experience.forEach(function(e){
       n+=1;
       (e.bullets||[]).forEach(function(b){ if(String(b).trim()) n+=Math.max(1,Math.ceil(String(b).length/95)); });
+    });
+  }
+  if(state.education.length){ n+=1+state.education.length; }
+  if(state.skills.length){ n+=1+Math.ceil(state.skills.length/5); }
+  if(state.projects.length){ n+=1+state.projects.length*2; }
+  return n;
+}
+
+/* ---------- preview ---------- */
+function contactLine(){
+  var parts=[];
+  if(state.personal.city.trim()) parts.push(state.personal.city.trim());
+  if(state.personal.phone.trim()) parts.push(state.personal.phone.trim());
+  if(state.personal.email.trim()) parts.push(state.personal.email.trim());
+  return parts.join('  ·  ');
+}
+function linkLine(){
+  var parts=[];
+  if(state.links.linkedin.trim()) parts.push(state.links.linkedin.trim());
+  if(state.links.github.trim()) parts.push(state.links.github.trim());
+  if(state.links.portfolio.trim()) parts.push(state.links.portfolio.trim());
+  return parts.join('  ·  ');
+}
+function dotsFor(level){
+  var n=level==='Strong'?3:(level==='Confident'?2:1);
+  var h='<span class="dots" aria-label="'+esc(level)+'">';
+  for(var i=0;i<3;i++) h+='<i class="'+(i<n?'f':'')+'"></i>';
+  return h+'</span>';
+}
+function renderPreview(){
+  var p=$('#paper');
+  p.className='paper tpl-'+state.template;
+  var name=state.personal.name.trim();
+  var hasAny=name||state.personal.title.trim()||contactLine()||linkLine()||state.summary.text.trim()
+    ||state.experience.length||state.education.length||state.skills.length||state.projects.length;
+  if(!hasAny){ p.innerHTML='<div class="pEmpty">Your resume will appear here as you type.</div>'; return; }
+  var h='';
+  h+='<div class="pName">'+(name?esc(name):'<span class="pEmpty">Your name</span>')+'</div>';
+  if(state.personal.title.trim()) h+='<div class="pTitle">'+esc(state.personal.title)+'</div>';
+  var cl=contactLine(), ll=linkLine();
+  if(cl) h+='<div class="pContact">'+esc(cl)+'</div>';
+  if(ll) h+='<div class="pContact">'+esc(ll)+'</div>';
+  if(state.summary.text.trim()){
+    h+='<div class="pSec">Summary</div><div>'+esc(state.summary.text.trim())+'</div>';
+  }
+  if(state.experience.length){
+    h+='<div class="pSec">Experience</div>';
+    state.experience.forEach(function(e){
+      h+='<div style="margin-bottom:8px"><div class="pRole">'+esc(e.role||'Role')+'</div>';
+      h+='<div class="pMeta">'+esc(e.company||'Company')+(e.dates?' · '+esc(e.dates):'')+'</div>';
+      var bs=(e.bullets||[]).filter(function(b){return String(b).trim();});
+      if(bs.length){ h+='<ul>'; bs.forEach(function(b){ h+='<li>'+esc(b.trim())+'</li>'; }); h+='</ul>'; }
+      h+='</div>';
+    });
+  }
+  if(state.education.length){
+    h+='<div class="pSec">Education</div>';
+    state.education.forEach(function(e){
+      h+='<div style="margin-bottom:6px"><div class="pRole">'+esc(e.degree||'Degree')+'</div>';
+      h+='<div class="pMeta">'+esc(e.institution||'Institution')+(e.years?' · '+esc(e.years):'')+(e.grade?' · '+esc(e.grade):'')+'</div></div>';
+    });
+  }
+  if(state.skills.length){
+    h+='<div class="pSec">Skills</div>';
+    if(state.template==='compact'){
+      h+='<ul class="pSkills pSkillsCols">';
+      state.skills.forEach(function(s){ h+='<li>'+esc(s.name)+' <span class="lvl">'+esc(s.level)+'</span></li>'; });
+      h+='</ul>';
+    }else{
+      h+='<div class="pSkills">'+state.skills.map(function(s){ return esc(s.name)+' '+dotsFor(s.level); }).join(' &nbsp;·&nbsp; ')+'</div>';
+    }
+  }
+  if(state.projects.length){
+    h+='<div class="pSec">Projects</div>';
+    state.projects.forEach(function(e){
+      h+='<div class="pProj"><div class="pRole">'+esc(e.name||'Project')+'</div>';
+      if(e.desc.trim()) h+='<div>'+esc(e.desc.trim())+'</div>';
+      var meta=[];
+      if(e.tech.trim()) meta.push(e.tech.trim());
+      if(e.link.trim()) meta.push(e.link.trim());
+      if(meta.length) h+='<div class="pMeta">'+esc(meta.join(' · '))+'</div>';
+      h+='</div>';
+    });
+  }
+  p.innerHTML=h;
+}
+function renderMeters(){
+  var ats=computeATS();
+  $('#atsScore').textContent=ats.score;
+  $('#atsChip').textContent=ats.score;
+  $('#statAts').textContent=ats.score;
+  var ring=$('#atsRing');
+  ring.style.strokeDashoffset=String(251.3*(1-ats.score/100));
+  ring.setAttribute('stroke',ats.score>=70?'#5d7a4a':(ats.score>=45?'#b07d3c':'#b3402a'));
+  var svg='<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">';
+  var list=$('#atsList');
+  list.innerHTML=ats.checks.map(function(c){
+    var ic=c.pass
+      ? svg+'<circle cx="8" cy="8" r="7" fill="#5d7a4a"/><path d="M4.5 8.2 L7 10.7 L11.5 5.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : svg+'<circle cx="8" cy="8" r="7" fill="none" stroke="#b3402a" stroke-width="1.6"/><path d="M5.5 5.5 L10.5 10.5 M10.5 5.5 L5.5 10.5" fill="none" stroke="#b3402a" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    return '<li class="'+(c.pass?'pass':'fail')+'"><span class="ic">'+ic+'</span><span>'+(c.pass?esc(c.label):esc(c.tip))+'</span></li>';
+  }).join('');
