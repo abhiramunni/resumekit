@@ -691,3 +691,44 @@ function renderEditor(){
   var wc=words(state.summary.text);
   h+='<div class="acc" data-sec="summary"><button type="button" class="accBtn'+(sectionDone('summary')?' done':'')+'" data-acc><span class="num">2</span>Professional summary<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
     +'<div class="field"><label for="fSummary">Summary — 2 to 3 lines</label><textarea id="fSummary" data-bind="summary.text" placeholder="What can you do, and what job do you want?">'+esc(state.summary.text)+'</textarea>'
+    +'<div class="wordHint" id="summaryHint"><b>'+wc+' words</b> — aim for 20 to 60. Say what you offer, not what you want: "B.Com graduate who keeps clean books" beats "seeking a challenging role".</div></div>'
+    +'</div></div>';
+  /* 3 Experience */
+  h+='<div class="acc" data-sec="experience"><button type="button" class="accBtn'+(sectionDone('experience')?' done':'')+'" data-acc><span class="num">3</span>Experience<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
+    +'<p class="small muted" style="margin-top:0">Internships, part-time work and freelance count. No experience yet? Skip to Projects — one good project counts here too.</p><div id="expList">';
+  state.experience.forEach(function(e){
+    h+='<div class="entry" data-entry="'+e.id+'"><div class="rowTop"><b>'+esc(e.role||'New role')+'</b><button type="button" class="iconBtn" data-act="del-exp" data-entry="'+e.id+'">Delete</button></div>'
+      +'<div class="two"><div class="field"><label>Role</label><input type="text" data-bind="exp.'+e.id+'.role" value="'+esc(e.role)+'" placeholder="e.g. Accounts Intern"></div>'
+      +'<div class="field"><label>Company</label><input type="text" data-bind="exp.'+e.id+'.company" value="'+esc(e.company)+'" placeholder="e.g. Sharma Traders"></div></div>'
+      +'<div class="field"><label>Dates</label><input type="text" data-bind="exp.'+e.id+'.dates" value="'+esc(e.dates)+'" placeholder="e.g. Jun 2025 – Aug 2025"></div>'
+      +'<div class="field" style="margin-bottom:4px"><label>Bullets — what did you achieve?</label></div>'
+      +verbChipsHtml(e.id)
+      +bulletsHtml(e)
+      +'<button type="button" class="addBtn" data-act="add-bullet" data-entry="'+e.id+'">+ Add a bullet</button>'
+      +'</div>';
+  });
+  h+='</div><button type="button" class="addBtn" data-act="add-exp">+ Add experience</button></div></div>';
+  /* 4 Education */
+  h+='<div class="acc" data-sec="education"><button type="button" class="accBtn'+(sectionDone('education')?' done':'')+'" data-acc><span class="num">4</span>Education<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody"><div id="eduList">';
+  state.education.forEach(function(e){
+    h+='<div class="entry" data-entry="'+e.id+'"><div class="rowTop"><b>'+esc(e.degree||'New qualification')+'</b><button type="button" class="iconBtn" data-act="del-edu" data-entry="'+e.id+'">Delete</button></div>'
+      +'<div class="two"><div class="field"><label>Degree</label><input type="text" data-bind="edu.'+e.id+'.degree" value="'+esc(e.degree)+'" placeholder="e.g. B.Com"></div>'
+      +'<div class="field"><label>Institution</label><input type="text" data-bind="edu.'+e.id+'.institution" value="'+esc(e.institution)+'" placeholder="e.g. Bangalore University"></div></div>'
+      +'<div class="two"><div class="field"><label>Years</label><input type="text" data-bind="edu.'+e.id+'.years" value="'+esc(e.years)+'" placeholder="e.g. 2022 – 2025"></div>'
+      +'<div class="field"><label>Grade / CGPA (optional)</label><input type="text" data-bind="edu.'+e.id+'.grade" value="'+esc(e.grade)+'" placeholder="e.g. CGPA 7.8 / 10"></div></div>'
+      +'</div>';
+  });
+  h+='</div><button type="button" class="addBtn" data-act="add-edu">+ Add education</button></div></div>';
+  /* 5 Skills */
+  h+='<div class="acc" data-sec="skills"><button type="button" class="accBtn'+(sectionDone('skills')?' done':'')+'" data-acc><span class="num">5</span>Skills<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
+    +'<div class="skillChips" id="skillList">';
+  state.skills.forEach(function(s){
+    h+='<span class="skillChip">'+esc(s.name)+' '+dotsFor(s.level)
+      +'<select data-skill-level="'+s.id+'" aria-label="Level for '+esc(s.name)+'">'
+      +['Beginner','Confident','Strong'].map(function(l){ return '<option value="'+l+'"'+(s.level===l?' selected':'')+'>'+l+'</option>'; }).join('')
+      +'</select><button type="button" class="x" data-act="del-skill" data-id="'+s.id+'" aria-label="Remove '+esc(s.name)+'">×</button></span>';
+  });
+  h+='</div>'
+    +'<div class="two"><div class="field"><label for="newSkill">Add a skill</label><input type="text" id="newSkill" placeholder="e.g. Excel"></div>'
+    +'<div class="field"><label for="newSkillLevel">Level</label><select id="newSkillLevel"><option>Beginner</option><option selected>Confident</option><option>Strong</option></select></div></div>'
+    +'<button type="button" class="btn btnGhost" id="addSkillBtn" style="margin-bottom:14px">Add skill</button>'
