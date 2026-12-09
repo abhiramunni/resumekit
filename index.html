@@ -927,3 +927,103 @@ function bindEditor(){
     var entryId=btn.getAttribute('data-entry');
     if(act==='add-exp'){
       state.experience.push({id:nid('e'),role:'',company:'',dates:'',sample:false,bullets:['']});
+      save(); renderEditor(); renderAll();
+      var last=qa('#expList .entry'); if(last.length) safeScroll(last[last.length-1]);
+    }
+    else if(act==='del-exp'){
+      state.experience=state.experience.filter(function(x){ return x.id!==entryId; });
+      save(); renderEditor(); renderAll(); toast('Experience entry deleted.');
+    }
+    else if(act==='add-bullet'){
+      var e1=state.experience.find(function(x){ return x.id===entryId; });
+      if(e1){ e1.bullets.push(''); save(); renderEditor(); renderAll(); }
+    }
+    else if(act==='del-bullet'){
+      var e2=state.experience.find(function(x){ return x.id===entryId; });
+      if(e2){ e2.bullets.splice(parseInt(btn.getAttribute('data-i'),10),1); save(); renderEditor(); renderAll(); }
+    }
+    else if(act==='verb'){
+      var e3=state.experience.find(function(x){ return x.id===entryId; });
+      if(!e3) return;
+      var verb=btn.getAttribute('data-verb');
+      var box=qa('#editor textarea[data-bind^="exp.'+entryId+'.bullets."]');
+      var target=null;
+      if(document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-bind') && document.activeElement.getAttribute('data-bind').indexOf('exp.'+entryId+'.bullets.')===0) target=document.activeElement;
+      else if(box.length) target=box[box.length-1];
+      if(target){
+        var cur=target.value;
+        var ins=verb+' ';
+        var pos=target.selectionStart||0;
+        if(cur.trim()){ target.value=cur.slice(0,pos)+ins+cur.slice(pos); }
+        else{ target.value=ins; }
+        target.dispatchEvent(new window.Event('input',{bubbles:true}));
+        try{ target.focus(); }catch(e){}
+      }
+      toast('"'+verb+'" added to the bullet.');
+    }
+    else if(act==='add-edu'){
+      state.education.push({id:nid('d'),degree:'',institution:'',years:'',grade:'',sample:false});
+      save(); renderEditor(); renderAll();
+    }
+    else if(act==='del-edu'){
+      state.education=state.education.filter(function(x){ return x.id!==entryId; });
+      save(); renderEditor(); renderAll(); toast('Education entry deleted.');
+    }
+    else if(act==='del-skill'){
+      state.skills=state.skills.filter(function(x){ return x.id!==btn.getAttribute('data-id'); });
+      save(); renderEditor(); renderAll();
+    }
+    else if(act==='suggest'){
+      var nm=btn.getAttribute('data-skill');
+      if(!state.skills.some(function(x){ return x.name.toLowerCase()===nm.toLowerCase(); })){
+        state.skills.push({id:nid('s'),name:nm,level:'Confident',sample:false});
+        save(); renderEditor(); renderAll(); toast(nm+' added.');
+      }else{ toast(nm+' is already listed.'); }
+    }
+    else if(act==='add-proj'){
+      state.projects.push({id:nid('p'),name:'',desc:'',tech:'',link:'',sample:false});
+      save(); renderEditor(); renderAll();
+    }
+    else if(act==='del-proj'){
+      state.projects=state.projects.filter(function(x){ return x.id!==entryId; });
+      save(); renderEditor(); renderAll(); toast('Project deleted.');
+    }
+  });
+}
+
+/* ---------- samples / erase ---------- */
+function removeSamples(){
+  var before={exp:state.experience.length,edu:state.education.length,sk:state.skills.length,pr:state.projects.length};
+  if(state.personal.sample) state.personal={name:'',title:'',city:'',phone:'',email:'',sample:false};
+  if(state.links.sample) state.links={linkedin:'',github:'',portfolio:'',sample:false};
+  if(state.summary.sample) state.summary={text:'',sample:false};
+  state.experience=state.experience.filter(function(x){ return !x.sample; });
+  state.education=state.education.filter(function(x){ return !x.sample; });
+  state.skills=state.skills.filter(function(x){ return !x.sample; });
+  state.projects=state.projects.filter(function(x){ return !x.sample; });
+  state.sample=false;
+  save(); renderEditor(); renderAll();
+  var removed=(before.exp-state.experience.length)+(before.edu-state.education.length)+(before.sk-state.skills.length)+(before.pr-state.projects.length);
+  toast(removed? 'Sample entries removed. Your own entries stayed put.' : 'No sample entries left to remove.');
+}
+function eraseAll(){
+  var btn=$('#eraseBtn');
+  if(!btn.getAttribute('data-armed')){
+    btn.setAttribute('data-armed','1');
+    btn.textContent='Tap again to erase everything';
+    setTimeout(function(){ btn.removeAttribute('data-armed'); btn.textContent='Erase everything'; },3000);
+    return;
+  }
+  btn.removeAttribute('data-armed');
+  btn.textContent='Erase everything';
+  var keepCoach=state.coachDone;
+  state=blankState();
+  state.coachDone=keepCoach;
+  save(); renderEditor(); renderAll();
+  toast('Everything erased. A fresh blank resume is ready.');
+}
+
+/* ---------- guides / coach / intro ---------- */
+function renderGuides(){
+  $('#guides').innerHTML=GUIDES.map(function(g,i){
+    return '<div class="guide" data-g="'+i+'"><button type="button" data-guide="'+i+'"><span>'+esc(g.t)+'</span><span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="gBody">'+g.b+'</div></div>';
