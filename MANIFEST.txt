@@ -1,0 +1,16 @@
+ResumeKit — repo file manifest (bytes)
+Generated 2026-12-09
+
+index.html               68609 bytes
+README.md                4515 bytes
+qa-test.js               15725 bytes
+split-publish.py         1022 bytes
+favicon.svg              618 bytes
+404.html                 1166 bytes
+robots.txt               85 bytes
+.nojekyll                0 bytes
+LICENSE                  1069 bytes
+resumekit-hero.webp      358958 bytes
+resumekit-flatlay.webp   549990 bytes
+
+pubchunks/: 14 parts, 68609 bytes total (rejoin byte-identical to index.html)
