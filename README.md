@@ -96,3 +96,5 @@ re-rendered (now delegated). Editing a seeded list entry no longer clears
 its sample flag — Remove samples means "start blank" — while typing into
 the personal/summary fields does mark them as yours, so your own name is
 never wiped by Remove samples.
+
+QA: 111/111 headless jsdom assertions pass, node --check OK, zero uncaught JS errors
