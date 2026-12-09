@@ -446,3 +446,87 @@ function seedState(){
   var s=blankState();
   s.sample=true;
   s.personal={name:'Aarav Sharma',title:'B.Com Graduate | Aspiring Junior Accountant',city:'Bengaluru, Karnataka',phone:'+91 98765 43210',email:'aarav.sharma@example.com',sample:true};
+  s.links={linkedin:'linkedin.com/in/aaravsharma',github:'github.com/aaravsharma',portfolio:'',sample:true};
+  s.summary={text:'B.Com graduate from Bengaluru with hands-on practice in Excel, Tally and GST basics. Looking for a junior accountant role where I can keep clean books and learn fast.',sample:true};
+  s.experience=[{id:nid('e'),role:'Accounts Intern',company:'Sharma Traders',dates:'Jun 2025 – Aug 2025',sample:true,bullets:[
+    'Reconciled 120+ vendor invoices in Excel and cut pending entries by 40%.',
+    'Prepared 15 GST-ready sales summaries for the accountant each week.',
+    'Filed and organised 200+ purchase bills so audits took 2 days less.'
+  ]}];
+  s.education=[{id:nid('d'),degree:'B.Com',institution:'Bangalore University',years:'2022 – 2025',grade:'CGPA 7.8 / 10',sample:true}];
+  s.skills=[
+    {id:nid('s'),name:'Excel',level:'Strong',sample:true},
+    {id:nid('s'),name:'Tally Prime',level:'Confident',sample:true},
+    {id:nid('s'),name:'GST Basics',level:'Confident',sample:true},
+    {id:nid('s'),name:'MS Word',level:'Strong',sample:true},
+    {id:nid('s'),name:'Communication',level:'Confident',sample:true},
+    {id:nid('s'),name:'Problem-solving',level:'Beginner',sample:true}
+  ];
+  s.projects=[{id:nid('p'),name:'Personal Budget Tracker',desc:'Built a simple Excel tracker that splits monthly spending into needs, wants and savings.',tech:'Excel, Google Sheets',link:'',sample:true}];
+  return s;
+}
+var state;
+function load(){
+  try{
+    var raw=localStorage.getItem(LS);
+    if(raw){ var p=JSON.parse(raw); if(p && p.personal) return p; }
+  }catch(e){}
+  return seedState();
+}
+function save(){
+  try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+}
+state=load();
+window.ResumeKit={ get state(){ return state; } };
+
+/* ---------- scoring ---------- */
+function allBullets(){
+  var out=[];
+  state.experience.forEach(function(e){ (e.bullets||[]).forEach(function(b){ if(String(b).trim()) out.push(b); }); });
+  return out;
+}
+function sectionsDone(){
+  var n=0;
+  if(state.personal.name.trim()) n++;
+  if(state.summary.text.trim()) n++;
+  if(state.experience.length) n++;
+  if(state.education.length) n++;
+  if(state.skills.length) n++;
+  if(state.projects.length) n++;
+  if(state.links.linkedin.trim()||state.links.github.trim()||state.links.portfolio.trim()) n++;
+  return n;
+}
+function computeATS(){
+  var checks=[], score=0;
+  var contactOk=state.personal.name.trim() && state.personal.email.trim() && state.personal.phone.trim();
+  checks.push({label:'Name, email and phone on the page',pass:!!contactOk,pts:15,tip:'Add your name, email and phone number.'});
+  var w=words(state.summary.text);
+  checks.push({label:'Summary written (aim for 20–60 words)',pass:w>=10,pts:15,tip:'Write a 2–3 line summary about what you offer.'});
+  var expOk=state.experience.length>0||state.projects.length>0;
+  checks.push({label:'At least one experience or project',pass:expOk,pts:15,tip:'Add one experience entry or one project.'});
+  checks.push({label:'At least 3 skills listed',pass:state.skills.length>=3,pts:10,tip:'Add at least 3 skills — tap a suggested skill below.'});
+  var bullets=allBullets();
+  var verbN=0,numN=0;
+  bullets.forEach(function(b){ if(startsVerb(b)) verbN++; if(hasDigit(b)) numN++; });
+  var verbOk=bullets.length>0 && verbN/bullets.length>=0.5;
+  var verbTip=bullets.length? ('Add a verb to '+(bullets.length-verbN)+' more bullet'+(bullets.length-verbN===1?'':'s')+' — start with Built, Led or Cut.') : 'Add a bullet that starts with an action verb.';
+  checks.push({label:'Half or more bullets start with an action verb',pass:verbOk,pts:15,tip:verbTip});
+  var numOk=bullets.length>0 && numN/bullets.length>=0.5;
+  var numTip=bullets.length? ('Add a number to '+(bullets.length-numN)+' more bullet'+(bullets.length-numN===1?'':'s')+' — a count or a %.') : 'Add a bullet with a number in it.';
+  checks.push({label:'No photo on the resume (ATS reads text best)',pass:true,pts:5,tip:''});
+  var sec=sectionsDone();
+  checks.push({label:'All 7 sections filled in',pass:sec===7,pts:10,tip:'Fill in '+(7-sec)+' more section'+(7-sec===1?'':'s')+' — links count too.'});
+  checks.forEach(function(c){ if(c.pass) score+=c.pts; });
+  return {score:score,checks:checks,verbN:verbN,numN:numN,bullets:bullets.length};
+}
+function estimateLines(){
+  var n=0;
+  if(state.personal.name.trim()) n+=2;
+  if(state.personal.title.trim()) n+=1;
+  if(state.personal.email.trim()||state.personal.phone.trim()||state.personal.city.trim()) n+=1;
+  if(state.summary.text.trim()) n+=1+Math.max(1,Math.ceil(words(state.summary.text)/11));
+  if(state.experience.length){
+    n+=1;
+    state.experience.forEach(function(e){
+      n+=1;
+      (e.bullets||[]).forEach(function(b){ if(String(b).trim()) n+=Math.max(1,Math.ceil(String(b).length/95)); });
