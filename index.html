@@ -276,3 +276,101 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px}
     <div class="logo">
       <span class="logoMark">
         <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#fffaf0"/><line x1="14" y1="13" x2="34" y2="13" stroke="#b07d3c" stroke-width="3" stroke-linecap="round"/><line x1="14" y1="20" x2="34" y2="20" stroke="#b07d3c" stroke-width="3" stroke-linecap="round"/><line x1="14" y1="27" x2="28" y2="27" stroke="#b07d3c" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      ResumeKit
+    </div>
+    <div class="topRight">
+      <span class="chip dateChip" id="dateChip">Today</span>
+      <span class="chip">ATS <b id="atsChip">100</b>/100</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- hero -->
+  <section class="hero reveal">
+    <img src="resumekit-hero.webp" alt="A tidy desk with a laptop showing a resume, printed CV pages and a cup of coffee in warm morning light" onerror="this.style.display='none'">
+    <div class="heroShade"></div>
+    <div class="heroTxt">
+      <div class="kicker">Your next job starts on one page</div>
+      <h1>Build a job-ready resume in 10 minutes.</h1>
+      <p>Type on the left. Watch the A4 page on the right build itself — with a live score that tells you, in plain words, what to fix next.</p>
+    </div>
+  </section>
+
+  <!-- stats strip -->
+  <section class="stats" id="statsStrip" aria-label="Resume progress">
+    <div class="stat"><div class="n" id="statSections">7 of 7</div><div class="l">Sections done</div></div>
+    <div class="stat"><div class="n" id="statBullets">3</div><div class="l">Experience bullets</div></div>
+    <div class="stat"><div class="n" id="statSkills">6</div><div class="l">Skills listed</div></div>
+    <div class="stat"><div class="n" id="statAts">100</div><div class="l">ATS score / 100</div></div>
+  </section>
+
+  <!-- sample banner -->
+  <div class="sampleBar" id="sampleBar">
+    <span class="tag">Sample resume</span>
+    <p><b>Aarav Sharma</b> is a fictional fresher — a B.Com graduate from Bengaluru — included so you can see a finished resume at work. Nothing here is real. Tap <b>Remove samples</b> to start blank; anything you type yourself stays.</p>
+    <button class="btn btnGhost" id="removeSamplesBtn" type="button">Remove samples</button>
+  </div>
+
+  <!-- workbench -->
+  <section class="work">
+    <div class="panel editor" id="editor">
+      <div class="edHead">
+        <h2>Your details</h2>
+        <p>Fill in one section at a time. The paper on the right updates as you type — there is no save button.</p>
+      </div>
+      <div id="accWrap"></div>
+    </div>
+
+    <div class="previewCol">
+      <div class="tplRow" role="group" aria-label="Choose a template">
+        <button class="tplBtn on" data-tpl="classic" type="button">Classic<small>Centred, serif headings</small></button>
+        <button class="tplBtn" data-tpl="modern" type="button">Modern<small>Bronze side rule</small></button>
+        <button class="tplBtn" data-tpl="compact" type="button">Compact<small>Smaller type, dense</small></button>
+      </div>
+
+      <div class="meterCard">
+        <h3>ATS score — how screening software sees it</h3>
+        <p class="sub">ATS means the software that reads resumes before a human does. These are friendly checks, not a guarantee of shortlisting.</p>
+        <div class="meterTop">
+          <div class="ring" aria-label="ATS score">
+            <svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="#efe3cb" stroke-width="9"/><circle id="atsRing" cx="46" cy="46" r="40" fill="none" stroke="#b07d3c" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="0"/></svg>
+            <div class="val"><b id="atsScore">100</b><span>/ 100</span></div>
+          </div>
+          <ul class="checkList" id="atsList"></ul>
+        </div>
+      </div>
+
+      <div class="meterCard">
+        <h3>One-page fit</h3>
+        <p class="sub" id="fitText">About 21 lines of 42 — fits on one page.</p>
+        <div class="fitBar"><div class="fitFill" id="fitFill" style="width:50%"></div></div>
+        <p class="small muted" id="fitTip" style="margin:0">Recruiters skim. One page is the goal for a fresher.</p>
+      </div>
+
+      <div class="paperWrap">
+        <div class="paper tpl-classic" id="paper" aria-label="Resume preview"></div>
+      </div>
+
+      <div class="actRow">
+        <button class="btn btnPrimary" id="printBtn" type="button">Print / Save as PDF</button>
+        <button class="btn btnGhost" id="copyTextBtn" type="button">Copy as plain text</button>
+        <button class="btn btnGhost" id="downloadBtn" type="button">Download .txt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- guides -->
+  <section class="guides">
+    <h2>Resume sense, in plain words</h2>
+    <p class="sub">Six short guides. No jargon — just what works for a fresher applying in India.</p>
+    <div class="guideGrid" id="guides"></div>
+  </section>
+
+  <!-- flatlay band -->
+  <section class="flat reveal">
+    <img src="resumekit-flatlay.webp" alt="Printed resume pages, a pen, reading glasses and a cup of coffee on a wooden desk" onerror="this.style.display='none'">
+    <div class="flatTxt">
+      <h2>Print it. Read it out loud. Then send it.</h2>
+      <p>If a line sounds odd when you say it, rewrite it. Your resume should sound like you on your best day — not like a template.</p>
