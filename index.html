@@ -513,6 +513,7 @@ function computeATS(){
   checks.push({label:'Half or more bullets start with an action verb',pass:verbOk,pts:15,tip:verbTip});
   var numOk=bullets.length>0 && numN/bullets.length>=0.5;
   var numTip=bullets.length? ('Add a number to '+(bullets.length-numN)+' more bullet'+(bullets.length-numN===1?'':'s')+' — a count or a %.') : 'Add a bullet with a number in it.';
+  checks.push({label:'Half or more bullets contain a number',pass:numOk,pts:15,tip:numTip});
   checks.push({label:'No photo on the resume (ATS reads text best)',pass:true,pts:5,tip:''});
   var sec=sectionsDone();
   checks.push({label:'All 7 sections filled in',pass:sec===7,pts:10,tip:'Fill in '+(7-sec)+' more section'+(7-sec===1?'':'s')+' — links count too.'});
@@ -632,3 +633,61 @@ function renderMeters(){
       : svg+'<circle cx="8" cy="8" r="7" fill="none" stroke="#b3402a" stroke-width="1.6"/><path d="M5.5 5.5 L10.5 10.5 M10.5 5.5 L5.5 10.5" fill="none" stroke="#b3402a" stroke-width="1.6" stroke-linecap="round"/></svg>';
     return '<li class="'+(c.pass?'pass':'fail')+'"><span class="ic">'+ic+'</span><span>'+(c.pass?esc(c.label):esc(c.tip))+'</span></li>';
   }).join('');
+  var lines=estimateLines(), total=42, pct=Math.min(100,Math.round(lines/total*100));
+  $('#fitText').textContent='About '+lines+' lines of '+total+' — '+(lines<=total?'fits on one page.':'spills past one page.');
+  var fill=$('#fitFill');
+  fill.style.width=pct+'%';
+  fill.classList.toggle('over',lines>total);
+  $('#fitTip').textContent=lines>total
+    ? 'Trim '+(lines-total)+' line'+(lines-total===1?'':'s')+' to fit one page — drop the weakest bullet first.'
+    : (lines>=total-6 ? 'Close to full. One more bullet may push it over — trim the summary if it does.' : 'Room to spare. You can add one more strong bullet if you have it.');
+  $('#statSections').textContent=sectionsDone()+' of 7';
+  $('#statBullets').textContent=String(ats.bullets);
+  $('#statSkills').textContent=String(state.skills.length);
+}
+function renderAll(){ renderPreview(); renderMeters(); }
+
+/* ---------- editor ---------- */
+function sectionDone(key){
+  if(key==='personal') return !!state.personal.name.trim();
+  if(key==='summary') return !!state.summary.text.trim();
+  if(key==='experience') return state.experience.length>0;
+  if(key==='education') return state.education.length>0;
+  if(key==='skills') return state.skills.length>0;
+  if(key==='projects') return state.projects.length>0;
+  if(key==='links') return !!(state.links.linkedin.trim()||state.links.github.trim()||state.links.portfolio.trim());
+  return false;
+}
+function verbChipsHtml(entryId){
+  var h='<div class="verbChips"><span class="lbl">Start a bullet with:</span>';
+  VERBS.slice(0,10).forEach(function(v){ h+='<button type="button" class="vchip" data-act="verb" data-entry="'+entryId+'" data-verb="'+v+'">'+v+'</button>'; });
+  return h+'</div>';
+}
+function bulletsHtml(e){
+  var h='';
+  (e.bullets||[]).forEach(function(b,i){
+    var has=hasDigit(b), verb=startsVerb(b);
+    h+='<div class="bulletRow"><textarea data-bind="exp.'+e.id+'.bullets.'+i+'" rows="2" placeholder="e.g. Cut pending entries by 40% by reconciling invoices weekly." aria-label="Experience bullet '+(i+1)+'">'+esc(b)+'</textarea>'
+      +'<button type="button" class="iconBtn" data-act="del-bullet" data-entry="'+e.id+'" data-i="'+i+'" aria-label="Delete bullet"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1 L9 9 M9 1 L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>';
+    if(String(b).trim() || true){
+      var ntxt=!String(b).trim()?'':(has?'Number added — good, this bullet has proof.':'Add a number — "cut time by 30%" beats "cut time a lot".');
+      h+='<div class="nudge '+(has?'ok':'')+'" data-nudge="'+e.id+'.'+i+'">'+ntxt+'</div>';
+    }
+  });
+  return h;
+}
+function renderEditor(){
+  var wrap=$('#accWrap');
+  var h='';
+  /* 1 Personal */
+  h+='<div class="acc open" data-sec="personal"><button type="button" class="accBtn'+(sectionDone('personal')?' done':'')+'" data-acc><span class="num">1</span>Personal details<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
+    +'<div class="field"><label for="fName">Full name</label><input type="text" id="fName" data-bind="personal.name" value="'+esc(state.personal.name)+'" placeholder="e.g. Aarav Sharma"><div class="hint">Use the name on your certificates — it should match your ID.</div></div>'
+    +'<div class="field"><label for="fTitle">Role or title</label><input type="text" id="fTitle" data-bind="personal.title" value="'+esc(state.personal.title)+'" placeholder="e.g. B.Com Graduate | Aspiring Junior Accountant"><div class="hint">What job are you aiming for? One line is enough.</div></div>'
+    +'<div class="two"><div class="field"><label for="fCity">City</label><input type="text" id="fCity" data-bind="personal.city" value="'+esc(state.personal.city)+'" placeholder="e.g. Bengaluru"></div>'
+    +'<div class="field"><label for="fPhone">Phone</label><input type="tel" id="fPhone" data-bind="personal.phone" value="'+esc(state.personal.phone)+'" placeholder="+91 98765 43210"></div></div>'
+    +'<div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" data-bind="personal.email" value="'+esc(state.personal.email)+'" placeholder="you@example.com"><div class="hint">Double-check this — a typo here means no interview call.</div></div>'
+    +'</div></div>';
+  /* 2 Summary */
+  var wc=words(state.summary.text);
+  h+='<div class="acc" data-sec="summary"><button type="button" class="accBtn'+(sectionDone('summary')?' done':'')+'" data-acc><span class="num">2</span>Professional summary<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
+    +'<div class="field"><label for="fSummary">Summary — 2 to 3 lines</label><textarea id="fSummary" data-bind="summary.text" placeholder="What can you do, and what job do you want?">'+esc(state.summary.text)+'</textarea>'
