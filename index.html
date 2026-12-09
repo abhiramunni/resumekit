@@ -1027,3 +1027,106 @@ function eraseAll(){
 function renderGuides(){
   $('#guides').innerHTML=GUIDES.map(function(g,i){
     return '<div class="guide" data-g="'+i+'"><button type="button" data-guide="'+i+'"><span>'+esc(g.t)+'</span><span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="gBody">'+g.b+'</div></div>';
+  }).join('');
+  $('#guides').addEventListener('click', function(ev){
+    var b=ev.target.closest('[data-guide]');
+    if(!b) return;
+    b.closest('.guide').classList.toggle('open');
+  });
+}
+var coachStep=0;
+function showCoach(step){
+  coachStep=step;
+  var c=$('#coach');
+  var dots=qa('#coachDots i');
+  dots.forEach(function(d,i){ d.classList.toggle('on', i<=step); });
+  $('#coachTitle').textContent=COACH[step].t;
+  $('#coachText').textContent=COACH[step].x;
+  $('#coachNext').textContent=step===COACH.length-1?'Done':'Next';
+  c.classList.add('show');
+}
+function hideCoach(){
+  $('#coach').classList.remove('show');
+  state.coachDone=true; save();
+}
+function maybeShowCoach(){
+  if(!state.coachDone) showCoach(0);
+}
+var introDone=false;
+function hideIntro(){
+  if(introDone) return;
+  introDone=true;
+  $('#intro').classList.add('done');
+  try{ localStorage.setItem(SEEN,'1'); }catch(e){}
+  setTimeout(maybeShowCoach, 450);
+}
+function initIntro(){
+  var seen=false;
+  try{ seen=!!localStorage.getItem(SEEN); }catch(e){}
+  var dur=seen?1000:4000;
+  var fill=$('#introFill');
+  var start=Date.now();
+  var iv=setInterval(function(){
+    var p=Math.min(100,(Date.now()-start)/dur*100);
+    fill.style.width=p+'%';
+    if(p>=100){ clearInterval(iv); hideIntro(); }
+  },100);
+  $('#introSkip').addEventListener('click', function(){ clearInterval(iv); hideIntro(); });
+  $('#intro').addEventListener('click', function(ev){ if(ev.target.id==='intro'){ clearInterval(iv); hideIntro(); } });
+}
+
+/* ---------- template + actions ---------- */
+function bindActions(){
+  qa('[data-tpl]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.template=b.getAttribute('data-tpl');
+      qa('[data-tpl]').forEach(function(x){ x.classList.toggle('on', x===b); });
+      save(); renderPreview();
+      toast('Template: '+b.textContent.trim().split('\n')[0]+'.');
+    });
+  });
+  qa('[data-tpl]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tpl')===state.template); });
+  $('#printBtn').addEventListener('click', function(){
+    var root=$('#printRoot');
+    root.innerHTML='';
+    var clone=$('#paper').cloneNode(true);
+    clone.removeAttribute('id');
+    root.appendChild(clone);
+    window.print();
+  });
+  $('#copyTextBtn').addEventListener('click', function(){
+    var t=buildPlainText();
+    if(!t){ toast('Nothing to copy yet — add your name first.'); return; }
+    copyText(t,'Resume copied as plain text.');
+  });
+  $('#downloadBtn').addEventListener('click', downloadTxt);
+  $('#copySummaryBtn').addEventListener('click', function(){ copyText(buildSummary(),'Summary copied.'); });
+  $('#removeSamplesBtn').addEventListener('click', removeSamples);
+  $('#removeSamplesBtn2').addEventListener('click', removeSamples);
+  $('#eraseBtn').addEventListener('click', eraseAll);
+  $('#coachNext').addEventListener('click', function(){
+    if(coachStep+1<COACH.length) showCoach(coachStep+1); else hideCoach();
+  });
+  $('#coachSkip').addEventListener('click', hideCoach);
+}
+
+/* ---------- init ---------- */
+function init(){
+  var d=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('#dateChip').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  save();
+  renderEditor();
+  bindEditor();
+  renderGuides();
+  bindActions();
+  renderAll();
+  initIntro();
+}
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); }
+else{ init(); }
+})();
+</script>
+</body>
+</html>
