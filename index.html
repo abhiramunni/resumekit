@@ -803,3 +803,127 @@ function buildSummary(){
   var ats=computeATS();
   var lines=estimateLines();
   return 'My resume — '+sectionsDone()+' of 7 sections done, '+ats.bullets+' bullets, '+state.skills.length+' skills, ATS score '+ats.score+'/100, about '+lines+' lines ('+(lines<=42?'fits on one page':'spills past one page')+'). Built with ResumeKit.';
+}
+function copyText(text, okMsg){
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      var ok=false;
+      try{ ok=document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      toast(ok?okMsg:'Copy blocked by the browser — select the text manually.');
+    }catch(e){ toast('Copy blocked by the browser.'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  }else{ fallback(); }
+}
+function downloadTxt(){
+  var text=buildPlainText();
+  var fname=(state.personal.name.trim()||'Resume').replace(/\s+/g,'-')+'-Resume.txt';
+  try{
+    var blob=new Blob([text],{type:'text/plain'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=fname; document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },500);
+    toast('Downloaded '+fname);
+  }catch(e){
+    toast('Download blocked by the browser.');
+  }
+  window.ResumeKit.lastDownload=fname;
+}
+
+/* ---------- binding ---------- */
+function setByPath(path, val){
+  var parts=path.split('.');
+  if(parts[0]==='personal'){ state.personal[parts[1]]=val; state.personal.sample=false; }
+  else if(parts[0]==='links'){ state.links[parts[1]]=val; state.links.sample=false; }
+  else if(parts[0]==='summary'){ state.summary.text=val; state.summary.sample=false; }
+  else if(parts[0]==='exp'){
+    var e=state.experience.find(function(x){ return x.id===parts[1]; });
+    if(!e) return;
+    if(parts[2]==='bullets') e.bullets[parseInt(parts[3],10)]=val; else e[parts[2]]=val;
+  }
+  else if(parts[0]==='edu'){
+    var d=state.education.find(function(x){ return x.id===parts[1]; });
+    if(d){ d[parts[2]]=val; }
+  }
+  else if(parts[0]==='proj'){
+    var p=state.projects.find(function(x){ return x.id===parts[1]; });
+    if(p){ p[parts[2]]=val; }
+  }
+  refreshSampleFlag();
+}
+function refreshSampleFlag(){
+  var any=false;
+  if(state.personal.sample||state.links.sample||state.summary.sample) any=true;
+  if(!any){
+    var lists=[state.experience,state.education,state.skills,state.projects];
+    for(var i=0;i<lists.length;i++){ for(var j=0;j<lists[i].length;j++){ if(lists[i][j].sample){ any=true; break; } } if(any) break; }
+  }
+  state.sample=any;
+  updateSampleBar();
+}
+function bindEditor(){
+  var ed=$('#editor');
+  function onEdit(ev){
+    var t=ev.target;
+    var path=t.getAttribute('data-bind');
+    if(path){
+      setByPath(path, t.value);
+      save(); renderAll();
+      if(path==='summary.text'){
+        var hint=$('#summaryHint');
+        if(hint) hint.innerHTML='<b>'+words(t.value)+' words</b> — aim for 20 to 60. Say what you offer, not what you want: "B.Com graduate who keeps clean books" beats "seeking a challenging role".';
+      }
+      if(path.indexOf('.bullets.')!==-1){
+        var nudge=t.parentElement.nextElementSibling;
+        if(nudge && nudge.hasAttribute('data-nudge')){
+          var has=hasDigit(t.value);
+          if(!t.value.trim()){ nudge.className='nudge'; nudge.textContent=''; }
+          else{
+            nudge.className='nudge '+(has?'ok':'');
+            nudge.textContent=has?'Number added — good, this bullet has proof.':'Add a number — "cut time by 30%" beats "cut time a lot".';
+          }
+        }
+      }
+      var sec=t.closest('.acc');
+      if(sec){
+        var key=sec.getAttribute('data-sec');
+        sec.querySelector('.accBtn').classList.toggle('done', sectionDone(key));
+      }
+      return;
+    }
+    if(t.getAttribute('data-skill-level')){
+      var s=state.skills.find(function(x){ return x.id===t.getAttribute('data-skill-level'); });
+      if(s){ s.level=t.value; save(); renderAll(); }
+    }
+  }
+  ed.addEventListener('input', onEdit);
+  ed.addEventListener('change', onEdit);
+  ed.addEventListener('click', function(ev){
+    var accBtn=ev.target.closest('[data-acc]');
+    if(accBtn){
+      var acc=accBtn.closest('.acc');
+      acc.classList.toggle('open');
+      return;
+    }
+    if(ev.target.closest('#addSkillBtn')){
+      var inp=$('#newSkill');
+      var nm=inp.value.trim();
+      if(!nm){ toast('Type a skill name first.'); return; }
+      if(state.skills.some(function(x){ return x.name.toLowerCase()===nm.toLowerCase(); })){ toast(nm+' is already listed.'); return; }
+      state.skills.push({id:nid('s'),name:nm,level:$('#newSkillLevel').value,sample:false});
+      save(); renderEditor(); renderAll(); toast(nm+' added.');
+      return;
+    }
+    var btn=ev.target.closest('[data-act]');
+    if(!btn) return;
+    var act=btn.getAttribute('data-act');
+    var entryId=btn.getAttribute('data-entry');
+    if(act==='add-exp'){
+      state.experience.push({id:nid('e'),role:'',company:'',dates:'',sample:false,bullets:['']});
