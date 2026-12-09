@@ -732,3 +732,74 @@ function renderEditor(){
     +'<div class="two"><div class="field"><label for="newSkill">Add a skill</label><input type="text" id="newSkill" placeholder="e.g. Excel"></div>'
     +'<div class="field"><label for="newSkillLevel">Level</label><select id="newSkillLevel"><option>Beginner</option><option selected>Confident</option><option>Strong</option></select></div></div>'
     +'<button type="button" class="btn btnGhost" id="addSkillBtn" style="margin-bottom:14px">Add skill</button>'
+    +'<div class="sugg"><span class="lbl">Suggested for a fresher:</span>';
+  SUGGESTED.forEach(function(s){ h+='<button type="button" class="schip" data-act="suggest" data-skill="'+esc(s)+'">'+esc(s)+'</button>'; });
+  h+='</div><div class="hint small muted" style="margin-top:10px">Only list skills you can actually use — you may be tested on them in the interview.</div></div></div>';
+  /* 6 Projects */
+  h+='<div class="acc" data-sec="projects"><button type="button" class="accBtn'+(sectionDone('projects')?' done':'')+'" data-acc><span class="num">6</span>Projects<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody"><div id="projList">';
+  state.projects.forEach(function(e){
+    h+='<div class="entry" data-entry="'+e.id+'"><div class="rowTop"><b>'+esc(e.name||'New project')+'</b><button type="button" class="iconBtn" data-act="del-proj" data-entry="'+e.id+'">Delete</button></div>'
+      +'<div class="field"><label>Project name</label><input type="text" data-bind="proj.'+e.id+'.name" value="'+esc(e.name)+'" placeholder="e.g. Personal Budget Tracker"></div>'
+      +'<div class="field"><label>One-line description</label><textarea data-bind="proj.'+e.id+'.desc" rows="2" placeholder="What does it do, and who is it for?">'+esc(e.desc)+'</textarea></div>'
+      +'<div class="two"><div class="field"><label>Tech used</label><input type="text" data-bind="proj.'+e.id+'.tech" value="'+esc(e.tech)+'" placeholder="e.g. Excel, Google Sheets"></div>'
+      +'<div class="field"><label>Link (optional)</label><input type="text" data-bind="proj.'+e.id+'.link" value="'+esc(e.link)+'" placeholder="e.g. github.com/you/project"></div></div>'
+      +'</div>';
+  });
+  h+='</div><button type="button" class="addBtn" data-act="add-proj">+ Add project</button></div></div>';
+  /* 7 Links */
+  h+='<div class="acc" data-sec="links"><button type="button" class="accBtn'+(sectionDone('links')?' done':'')+'" data-acc><span class="num">7</span>Links<span class="chev"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button><div class="accBody">'
+    +'<div class="field"><label for="fLinkedin">LinkedIn</label><input type="text" id="fLinkedin" data-bind="links.linkedin" value="'+esc(state.links.linkedin)+'" placeholder="linkedin.com/in/yourname"><div class="hint">A LinkedIn profile with a photo and headline helps — the resume itself stays photo-free.</div></div>'
+    +'<div class="field"><label for="fGithub">GitHub</label><input type="text" id="fGithub" data-bind="links.github" value="'+esc(state.links.github)+'" placeholder="github.com/yourname"></div>'
+    +'<div class="field"><label for="fPortfolio">Portfolio / website</label><input type="text" id="fPortfolio" data-bind="links.portfolio" value="'+esc(state.links.portfolio)+'" placeholder="yourname.github.io"></div>'
+    +'</div></div>';
+  wrap.innerHTML=h;
+  updateSampleBar();
+}
+function updateSampleBar(){
+  var bar=$('#sampleBar');
+  if(bar) bar.style.display=state.sample?'flex':'none';
+}
+
+/* ---------- plain text + export ---------- */
+function buildPlainText(){
+  var L=[];
+  var name=state.personal.name.trim();
+  if(name) L.push(name.toUpperCase());
+  if(state.personal.title.trim()) L.push(state.personal.title.trim());
+  var cl=contactLine(); if(cl) L.push(cl);
+  var ll=linkLine(); if(ll) L.push(ll);
+  L.push('');
+  if(state.summary.text.trim()){ L.push('SUMMARY'); L.push(state.summary.text.trim()); L.push(''); }
+  if(state.experience.length){
+    L.push('EXPERIENCE');
+    state.experience.forEach(function(e){
+      L.push((e.role||'Role')+' — '+(e.company||'Company')+(e.dates?' ('+e.dates+')':''));
+      (e.bullets||[]).forEach(function(b){ if(String(b).trim()) L.push('- '+String(b).trim()); });
+    });
+    L.push('');
+  }
+  if(state.education.length){
+    L.push('EDUCATION');
+    state.education.forEach(function(e){ L.push((e.degree||'Degree')+', '+(e.institution||'Institution')+(e.years?' ('+e.years+')':'')+(e.grade?' — '+e.grade:'')); });
+    L.push('');
+  }
+  if(state.skills.length){
+    L.push('SKILLS');
+    L.push(state.skills.map(function(s){ return s.name+' ('+s.level+')'; }).join(', '));
+    L.push('');
+  }
+  if(state.projects.length){
+    L.push('PROJECTS');
+    state.projects.forEach(function(e){
+      L.push((e.name||'Project')+(e.tech.trim()?' — '+e.tech.trim():''));
+      if(e.desc.trim()) L.push(e.desc.trim());
+      if(e.link.trim()) L.push(e.link.trim());
+    });
+    L.push('');
+  }
+  return L.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function buildSummary(){
+  var ats=computeATS();
+  var lines=estimateLines();
+  return 'My resume — '+sectionsDone()+' of 7 sections done, '+ats.bullets+' bullets, '+state.skills.length+' skills, ATS score '+ats.score+'/100, about '+lines+' lines ('+(lines<=42?'fits on one page':'spills past one page')+'). Built with ResumeKit.';
