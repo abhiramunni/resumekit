@@ -374,3 +374,75 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px}
     <div class="flatTxt">
       <h2>Print it. Read it out loud. Then send it.</h2>
       <p>If a line sounds odd when you say it, rewrite it. Your resume should sound like you on your best day — not like a template.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footGrid">
+    <p>ResumeKit keeps everything on your device — in this browser only. No account, no uploads, no tracking. Your resume is yours; this page never sees it.</p>
+    <div class="actRow" style="margin-top:0">
+      <button class="btn btnGhost" id="copySummaryBtn" type="button">Copy summary</button>
+      <button class="btn btnGhost" id="removeSamplesBtn2" type="button">Remove samples</button>
+      <button class="btn btnGhost danger" id="eraseBtn" type="button">Erase everything</button>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var LS='resumekit-v1', SEEN='resumekit-seen';
+var VERBS=['Built','Led','Shipped','Cut','Grew','Improved','Launched','Automated','Designed','Delivered','Reconciled','Prepared','Filed','Organised','Created','Managed','Increased','Reduced','Trained','Wrote','Fixed','Tested','Coordinated','Analysed','Presented','Saved','Streamlined','Resolved','Supported','Handled'];
+var SUGGESTED=['HTML','CSS','JavaScript','Git','GitHub','Excel','Tally Prime','Communication','Problem-solving','MS Word','Typing','Time management'];
+var GUIDES=[
+ {t:'Keep it to one page',b:'For a fresher, one page is enough — and recruiters expect it. If it spills over, trim the weakest bullet first, then shorten the summary. A second page with two lines on it looks unfinished.'},
+ {t:'Start bullets with action verbs',b:'"Built", "Cut", "Led" — not "Responsible for" or "Worked on". A verb tells the reader what you actually did. Pick a verb from the chips above each bullet list; they insert straight into the bullet.'},
+ {t:'Numbers beat adjectives',b:'"Cut pending entries by 40%" is believed. "Greatly improved things" is not. Add a count, a time or a percentage wherever you honestly can — even small numbers count: "filed 200+ bills" beats "filed many bills".'},
+ {t:'Tailor it to each job',b:'Read the job post and mirror its words. If it asks for Excel and GST, those words should appear on your resume — in your skills and in a bullet. One resume per role beats one resume for every role.'},
+ {t:'How ATS robots read your resume',b:'Most companies run your resume through software before a human sees it. It reads plain text: headings, dates, skills and keywords. That is why this app has no photo, no fancy tables and no graphics — simple text gets read correctly.'},
+ {t:'7 mistakes freshers make',b:'<ul><li>Two pages for six months of experience.</li><li>An objective like "seeking a challenging role" — say what you offer instead.</li><li>Listing every school subject instead of the degree.</li><li>Bullets with no numbers and no verbs.</li><li>A photo, which ATS software often misreads.</li><li>Typos in the email address — the one line that matters most.</li><li>Sending "Resume.pdf" instead of "Aarav-Sharma-Resume.pdf".</li></ul>'}
+];
+var COACH=[
+ {t:'Step 1 of 3: Fill in your details',x:'Start with your name, role and contact details. Every keystroke shows up on the paper on the right — there is nothing to save.'},
+ {t:'Step 2 of 3: Add proof, not duties',x:'Under Experience, write what you achieved, with a number. Tap a verb chip to start a bullet, and watch the "add a number" hint disappear when you add one.'},
+ {t:'Step 3 of 3: Check the score, then print',x:'The ATS meter on the right tells you what is missing, in plain words. When it is green, hit Print / Save as PDF and send it.'}
+];
+var uid=0;
+function nid(p){ uid++; return p+uid+'-'+Date.now()%100000; }
+function esc(s){
+  return String(s==null?'':s).replace(/["&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+}
+function words(s){ var t=String(s||'').trim(); return t? t.split(/\s+/).length : 0; }
+function hasDigit(s){ return /\d/.test(String(s||'')); }
+function startsVerb(s){
+  var w=String(s||'').trim().split(/\s+/)[0]||'';
+  w=w.replace(/[^A-Za-z]/g,'').toLowerCase();
+  for(var i=0;i<VERBS.length;i++){ if(VERBS[i].toLowerCase()===w) return true; }
+  return false;
+}
+function $(s){ return document.querySelector(s); }
+function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+function safeScroll(el){
+  try{ if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+}
+
+function blankState(){
+  return {
+    sample:false, template:'classic', coachDone:false,
+    personal:{name:'',title:'',city:'',phone:'',email:'',sample:false},
+    links:{linkedin:'',github:'',portfolio:'',sample:false},
+    summary:{text:'',sample:false},
+    experience:[], education:[], skills:[], projects:[]
+  };
+}
+function seedState(){
+  var s=blankState();
+  s.sample=true;
+  s.personal={name:'Aarav Sharma',title:'B.Com Graduate | Aspiring Junior Accountant',city:'Bengaluru, Karnataka',phone:'+91 98765 43210',email:'aarav.sharma@example.com',sample:true};
