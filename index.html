@@ -62,6 +62,76 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(250,243,231,.92);bac
 .topIn{display:flex;align-items:center;gap:14px;padding:12px 0}
 .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:900;font-size:22px;letter-spacing:-.3px}
 .logoMark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#e8a33d,#b07d3c);display:flex;align-items:center;justify-content:center;flex:none}
+.vchip:hover{background:var(--bronze);border-color:var(--bronze);color:#fff}
+.addBtn{width:100%;border:1.5px dashed var(--bronze);background:#fdf6e6;color:var(--bronze);border-radius:12px;padding:10px;font-weight:800;font-size:14px}
+.addBtn:hover{background:#f8ead0}
+/* skill chips */
+.skillChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.skillChip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:99px;padding:6px 8px 6px 13px;font-size:13.5px;font-weight:600}
+.skillChip select{border:1px solid var(--line);border-radius:99px;padding:3px 6px;font-size:12px;background:var(--cream)}
+.skillChip .x{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:2px 4px}
+.skillChip .x:hover{color:var(--terra)}
+.dots{display:inline-flex;gap:2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.dots i.f{background:var(--bronze)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg .lbl{font-size:12px;font-weight:700;color:var(--muted);align-self:center;margin-right:2px}
+.schip{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.schip:hover{border-color:var(--bronze);color:var(--bronze)}
+/* ---------- preview column ---------- */
+.previewCol{position:sticky;top:76px}
+.meterCard{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(42,28,16,.05)}
+.meterCard h3{margin:0 0 2px;font-size:18px}
+.meterCard .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.meterTop{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-family:Fraunces,serif;font-size:26px;line-height:1}
+.ring .val span{font-size:11px;color:var(--muted);font-weight:700}
+.checkList{list-style:none;margin:0;padding:0;flex:1}
+.checkList li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0}
+.checkList li .ic{flex:none;margin-top:1px}
+.checkList li.fail{color:var(--ink2)}
+.checkList li.pass{color:var(--muted)}
+.fitBar{height:10px;background:#efe3cb;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.fitFill{height:100%;background:linear-gradient(90deg,var(--gold),var(--bronze));border-radius:99px;transition:width .4s ease}
+.fitFill.over{background:linear-gradient(90deg,#d96a4a,var(--terra))}
+.tplRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tplBtn{flex:1;min-width:96px;border:1.5px solid var(--line2);background:var(--cream);border-radius:12px;padding:10px 8px;font-weight:800;font-size:13.5px}
+.tplBtn.on{border-color:var(--bronze);background:#f6e8cd;color:var(--bronze)}
+.tplBtn small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px}
+.paperWrap{background:#e9dcc4;border:1px solid var(--line2);border-radius:var(--r);padding:18px;display:flex;justify-content:center}
+.paper{background:var(--sheet);width:100%;max-width:640px;min-height:760px;aspect-ratio:210/297;box-shadow:0 14px 40px rgba(42,28,16,.28);padding:34px 38px;font-size:13.5px;line-height:1.5;color:#241a0e;overflow:hidden}
+.paper h4{margin:0 0 2px}
+.paper .pName{font-family:Fraunces,serif;font-size:26px;font-weight:900;line-height:1.1}
+.paper .pTitle{font-size:13.5px;font-weight:700;color:#6b4d24;margin-top:2px}
+.paper .pContact{font-size:11.5px;color:#6b563e;margin-top:5px}
+.paper .pSec{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#8a5f27;border-bottom:1.5px solid #d9c6a8;padding-bottom:3px;margin:16px 0 7px}
+.paper .pRole{font-weight:800;font-size:13.5px}
+.paper .pMeta{font-size:12px;color:#6b563e}
+.paper ul{margin:4px 0 0;padding-left:17px}
+.paper ul li{margin-bottom:3px}
+.paper .pSkills{font-size:12.5px}
+.paper .pSkills .lvl{color:#8a5f27;font-weight:700}
+.paper .pProj{margin-bottom:8px}
+.paper .pEmpty{color:#a08a68;font-style:italic}
+/* templates */
+.paper.tpl-classic .pName{text-align:center}
+.paper.tpl-classic .pTitle,.paper.tpl-classic .pContact{text-align:center}
+.paper.tpl-classic .pSec{text-align:left}
+.paper.tpl-modern{border-left:10px solid var(--bronze)}
+.paper.tpl-modern .pName{font-size:30px}
+.paper.tpl-modern .pSec{border-bottom:2.5px solid var(--bronze);color:#5d3f16}
+.paper.tpl-compact{font-size:12.5px;padding:26px 30px}
+.paper.tpl-compact .pName{font-size:22px}
+.paper.tpl-compact .pSec{margin:10px 0 5px}
+.paper.tpl-compact .pSkillsCols{columns:2;column-gap:22px}
+.paper.tpl-compact .pSkillsCols li{break-inside:avoid}
+/* action buttons */
+.actRow{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14.5px}
+.btnPrimary{background:linear-gradient(145deg,#e8a33d,#b07d3c);color:#fff;box-shadow:0 8px 22px rgba(176,125,60,.35)}
 .chip b{color:var(--bronze)}
 .dateChip{color:var(--muted);font-weight:600}
 /* ---------- hero ---------- */
